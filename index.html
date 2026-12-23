@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La garra de los michis</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#171326;color:white;font-family:'Trebuchet MS',sans-serif;
+ min-height:100vh;background-image:radial-gradient(#51416b 1px,transparent 1px);
+ background-size:22px 22px
+}
+header{text-align:center;padding:20px 10px 12px}
+h1{margin:0;color:#ffcf65;font-size:clamp(25px,7vw,38px);text-shadow:3px 3px #a34474}
+header p{color:#c8b8e9;font-size:13px}
+.panel{max-width:650px;margin:auto;padding:12px}
+.stats{display:flex;justify-content:space-around;gap:8px;margin:10px 0 15px}
+.stat{background:#302641;border:2px solid #76568c;border-radius:12px;padding:10px;text-align:center;flex:1;font-size:12px;color:#d9c9f4}
+.stat b{display:block;color:#ffcf65;font-size:21px;margin-top:4px}
+.machine{background:#342541;border:5px solid #a878a8;border-radius:24px;padding:12px;box-shadow:0 8px 0 #17101f,0 0 25px #9c5ca755}
+.machine-title{text-align:center;color:#ffcf65;font-weight:bold;letter-spacing:3px;padding:7px;font-size:15px}
+.glass{position:relative;height:345px;overflow:hidden;border:5px solid #a6c5df;border-radius:12px;background:linear-gradient(#a3c6e1aa,#e0c4d455 70%,#554064)}
+.glass:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff3,transparent 20%,transparent 75%,#fff2);pointer-events:none;z-index:5}
+.shelf{position:absolute;bottom:0;width:100%;height:26px;background:repeating-linear-gradient(90deg,#d5a4a8 0 20px,#a96c87 20px 40px);border-top:5px solid #f0c4cc;z-index:3}
+.plush{position:absolute;bottom:19px;width:52px;height:83px;transform:translateX(-50%);display:flex;justify-content:center;align-items:flex-end;filter:drop-shadow(2px 4px 2px #30203988);transition:opacity .3s;z-index:2}
+.plush.gone{opacity:0;pointer-events:none}
+.cat{position:relative;width:48px;height:65px}
+.cat-body{position:absolute;bottom:0;left:6px;width:37px;height:39px;border-radius:48% 48% 40% 40%;background:var(--fur);border:2px solid var(--line)}
+.cat-head{position:absolute;top:4px;left:3px;width:43px;height:39px;border-radius:48% 48% 45% 45%;background:var(--fur);border:2px solid var(--line);z-index:2}
+.ear{position:absolute;top:-5px;width:17px;height:19px;background:var(--fur);border:2px solid var(--line);clip-path:polygon(50% 0,100% 100%,0 100%);z-index:1}
+.ear:after{content:"";position:absolute;inset:5px 4px 2px;background:var(--inner);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.ear.left{left:2px;transform:rotate(-12deg)}
+.ear.right{right:2px;transform:rotate(12deg)}
+.eye{position:absolute;top:17px;width:5px;height:7px;background:#342139;border-radius:50%;z-index:3}
+.eye.left{left:12px}.eye.right{right:12px}
+.muzzle{position:absolute;top:25px;left:17px;width:9px;height:7px;background:var(--muzzle,#f5a6ae);border-radius:50%;z-index:3}
+.muzzle:after{content:"";position:absolute;top:4px;left:3px;width:3px;height:5px;border-left:1.5px solid #49313f;border-bottom:1.5px solid #49313f;transform:rotate(-45deg)}
+.whiskers{position:absolute;top:26px;left:-3px;width:12px;height:1px;background:#654d58;z-index:3;transform:rotate(8deg);box-shadow:0 5px #654d58}
+.whiskers.right{left:auto;right:-3px;transform:rotate(-8deg)}
+.tail{position:absolute;bottom:4px;right:-4px;width:18px;height:27px;border:5px solid var(--fur);border-left:0;border-bottom:0;border-radius:0 18px 0 0;transform:rotate(10deg)}
+.paw{position:absolute;bottom:-2px;width:14px;height:12px;background:var(--fur);border:2px solid var(--line);border-radius:50%;z-index:4}
+.paw.left{left:5px}.paw.right{right:4px}
+.cat-mark{position:absolute;top:10px;left:17px;width:12px;height:6px;border-radius:50%;background:var(--mark);z-index:3}
+.bow{position:absolute;top:1px;right:4px;width:14px;height:8px;background:#f28caa;clip-path:polygon(0 0,50% 40%,100% 0,85% 100%,50% 60%,15% 100%);z-index:4}
+.collar{position:absolute;top:38px;left:7px;width:34px;height:5px;background:#e8b95e;border-radius:5px;z-index:4}
+.glasses{position:absolute;top:14px;left:7px;width:34px;height:10px;border-left:2px solid #473b58;border-right:2px solid #473b58;border-top:2px solid #473b58;border-radius:4px;z-index:4}
+.cat-type-0{--fur:#e99b53;--line:#a65e35;--inner:#f6c3a0;--mark:#b96d3f}
+.cat-type-1{--fur:#35313e;--line:#171522;--inner:#a99ab7;--mark:#62566e;--muzzle:#d9a5bc}
+.cat-type-2{--fur:#f3eee5;--line:#c6b8a8;--inner:#efb4bf;--mark:#d8c8b6}
+.cat-type-3{--fur:#a8a4b9;--line:#716d86;--inner:#d8b5c9;--mark:#77718d}
+.cat-type-4{--fur:#e5c18e;--line:#a47b53;--inner:#f4b9a5;--mark:#b88a5b}
+.cat-type-5{--fur:#f0d9d9;--line:#b98c9b;--inner:#e8a8ba;--mark:#d8a4b0}
+.cat-type-6{--fur:#a67b60;--line:#694a3a;--inner:#dcae9c;--mark:#694a3a}
+.cat-type-7{--fur:#d9d9d9;--line:#8e8e9c;--inner:#d8a9c0;--mark:#8e8e9c}
+.cat-type-8{--fur:#f1b6a4;--line:#bd796c;--inner:#f7d1c5;--mark:#ce887d}
+.cat-type-9{--fur:#c6b6e8;--line:#8471a7;--inner:#ead1ec;--mark:#a38ac9}
+.cable{position:absolute;top:0;left:50%;width:4px;height:35px;background:#777;transform:translateX(-50%);transition:height .7s ease;z-index:6}
+.claw{position:absolute;top:32px;left:50%;width:44px;height:37px;transform:translateX(-50%);z-index:7;transition:top .7s ease,left .08s linear}
+.claw-head{position:absolute;left:12px;top:0;width:20px;height:17px;background:#f4c95e;border:3px solid #9c7136;border-radius:7px 7px 4px 4px}
+.arm{position:absolute;top:14px;width:12px;height:26px;border:4px solid #f4c95e;border-top:0}
+.arm.left{left:1px;border-radius:0 0 0 12px;transform:rotate(15deg)}
+.arm.right{right:1px;border-radius:0 0 12px 0;transform:rotate(-15deg)}
+.claw.closed .arm.left{transform:rotate(-22deg)}
+.claw.closed .arm.right{transform:rotate(22deg)}
+.claw.closed .arm{height:19px}
+.instructions{text-align:center;color:#e1d3f1;font-size:12px;margin:12px 0}
+.controls{display:flex;justify-content:center;align-items:center;gap:12px;margin:14px 0;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:13px 17px;font-weight:bold;font-size:14px;cursor:pointer;color:#24182c;background:#ffcf65;box-shadow:0 4px #b47a38}
+button:active{transform:translateY(3px);box-shadow:0 1px #b47a38}
+button:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#c8a9ed;box-shadow:0 4px #76549c}
+.section{background:#302641;border:2px solid #76568c;border-radius:16px;padding:14px;margin-top:15px}
+.section h3{color:#ffcf65;margin:0 0 10px}
+.section p{color:#d6c7e9;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.collection-item{background:#463650;border:1px solid #795b84;border-radius:10px;padding:9px 3px;text-align:center;min-height:76px;font-size:25px}
+.collection-item span{display:block;font-size:9px;color:#e5d2f0;margin-top:5px}
+.collection-item small{display:block;font-size:9px;margin-top:4px}
+.collection-item.empty{opacity:.35}
+.rarity-common{border-color:#a99bb9}
+.rarity-uncommon{border-color:#72c9a5;box-shadow:inset 0 0 12px #72c9a522}
+.rarity-rare{border-color:#79b7ff;box-shadow:inset 0 0 12px #79b7ff33}
+.overlay{display:none;position:fixed;inset:0;background:#100c20ef;z-index:20;align-items:center;justify-content:center;padding:18px}
+.dialog{width:100%;max-width:390px;background:#392a49;border:3px solid #bd91c5;border-radius:22px;padding:22px;text-align:center;box-shadow:0 0 35px #bd91c555}
+.dialog h2{color:#ffcf65;margin-top:0}
+.dialog p{color:#e0d2ef;line-height:1.5;font-size:14px}
+.dialog input{width:100%;padding:13px;border-radius:10px;border:2px solid #b88dc8;background:#211a2c;color:white;font-size:16px;margin:12px 0}
+.answer-feedback{min-height:22px;color:#ffcf65;font-size:13px}
+.reward-art{font-size:75px;margin:10px;display:flex;justify-content:center;align-items:center;min-height:110px}
+.reward-art img{display:block;max-width:100%;width:auto;height:auto;max-height:230px;object-fit:contain;border-radius:12px;margin:auto}
+.collection-item img{display:block;width:100%;height:72px;object-fit:contain;border-radius:7px}
+.rarity-label{font-weight:bold;letter-spacing:2px;font-size:12px}
+footer{text-align:center;padding:20px;color:#9987b2;font-size:11px}
+@media(max-width:390px){.plush{width:44px}.cat{transform:scale(.88);transform-origin:bottom center}.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <h1>🐈 LA GARRA DE LOS MICHIS</h1>
+ <p>¡Atrapa un gatito, descubre su secreto!</p>
+</header>
+
+<main class="panel">
+ <div class="stats">
+  <div class="stat">🪙 MONEDAS<b id="coins">0</b></div>
+  <div class="stat">🐾 PREMIOS<b id="won">0</b></div>
+  <div class="stat">🎟️ INTENTOS<b id="tries">0</b></div>
+ </div>
+
+ <div class="machine">
+  <div class="machine-title">★ MICHIS ARCADE ★</div>
+  <div class="glass">
+   <div class="cable" id="cable"></div>
+   <div class="claw" id="claw">
+    <div class="claw-head"></div>
+    <div class="arm left"></div><div class="arm right"></div>
+   </div>
+   <div id="cats"></div>
+   <div class="shelf"></div>
+  </div>
+  <div class="instructions" id="status">Introduce una moneda para comenzar.</div>
+ </div>
+
+ <div class="controls">
+  <button class="secondary" id="left" disabled>◀ IZQUIERDA</button>
+  <button id="drop" disabled>⬇ ATRAPAR</button>
+  <button class="secondary" id="right" disabled>DERECHA ▶</button>
+ </div>
+ <p class="instructions">La garra ya no se mueve sola. ¡Tú decides dónde colocarla!</p>
+
+ <div class="controls">
+  <button id="insert">🪙 INTRODUCIR MONEDA</button>
+  <button class="secondary" id="riddles">🧩 CONSEGUIR MONEDAS</button>
+ </div>
+
+ <div class="section">
+  <h3>🐾 Colección de premios</h3>
+  <p id="collectionCount">Gatitos premiados encontrados: 0 de 6.</p>
+  <div class="grid" id="collection">
+   <div class="collection-item empty">❔<span>???</span></div>
+   <div class="collection-item empty">❔<span>???</span></div>
+   <div class="collection-item empty">❔<span>???</span></div>
+  </div>
+ </div>
+
+ <div class="section">
+  <h3>✨ Rareza de los premios</h3>
+  <p>⚪ Común: 55% de probabilidad.</p>
+  <p>🟢 Poco común: 27% de probabilidad.</p>
+  <p>🔵 Raro: 14% de probabilidad.</p>
+  <p>🟡 Legendario: 4% de probabilidad.</p>
+ </div>
+
+ <div class="section">
+  <h3>🎮 ¿Cómo se juega?</h3>
+  <p>1. Resuelve adivinanzas para conseguir monedas.</p>
+  <p>2. Introduce una moneda en la máquina.</p>
+  <p>3. Usa izquierda y derecha para mover la garra.</p>
+  <p>4. Presiona ATRAPAR cuando estés en la posición correcta.</p>
+  <p>5. ¡Consigue los seis gatitos premiados para terminar!</p>
+ </div>
+</main>
+
+<footer>Hecho especialmente para una coleccionista de michis 🐈‍⬛</footer>
+
+<div class="overlay" id="riddleBox">
+ <div class="dialog">
+  <h2>🧩 Desafío de adivinanzas</h2>
+  <p id="riddleDifficulty"></p>
+  <p id="riddleText"></p>
+  <input id="answer" placeholder="Escribe tu respuesta..." autocomplete="off">
+  <div class="answer-feedback" id="feedback"></div>
+  <button id="checkAnswer">COMPROBAR</button>
+  <button class="secondary" id="closeRiddle">VOLVER</button>
+ </div>
+</div>
+
+<div class="overlay" id="rewardBox">
+ <div class="dialog">
+  <h2 id="rewardTitle">¡LO ATRAPASTE!</h2>
+  <div class="reward-art" id="rewardArt">🐱</div>
+  <div class="rarity-label" id="rarityLabel"></div>
+  <p id="rewardText"></p>
+  <button id="closeReward">¡QUÉ BONITO!</button>
+ </div>
+</div>
+
+<div class="overlay" id="endBox">
+ <div class="dialog">
+  <div class="reward-art">🏆🐈🐈‍⬛</div>
+  <h2>¡COLECCIÓN COMPLETADA!</h2>
+  <p>¡Lo lograste! Encontraste a todos los gatitos que escondían una sorpresa.</p>
+  <p>La máquina ya no tiene más premios para ti... pero esperamos que hayas disfrutado cada uno. 💗</p>
+  <h2>6 de 6 gatitos encontrados</h2>
+  <button id="finishButton">¡MISIÓN CUMPLIDA!</button>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+let coins=0,won=0,tries=0;
+let position=50;
+let playing=false,animating=false,gameFinished=false;
+let currentRiddle=null;
+let pendingFinish=false;
+const wonPrizeNames=[];
+
+const riddles=[
+ {q:"Tengo agujas pero no sé coser, tengo números pero no sé leer. ¿Qué soy?",a:"reloj",d:1},
+ {q:"Cuanto más me quitas, más grande me vuelvo. ¿Qué soy?",a:"agujero",d:2},
+ {q:"Tengo ciudades pero no casas, montañas pero no árboles y agua pero no peces. ¿Qué soy?",a:"mapa",d:2},
+ {q:"Si me nombras, desaparezco. ¿Qué soy?",a:"silencio",d:3},
+ {q:"¿Qué tiene llaves pero no abre puertas?",a:"piano",d:1},
+ {q:"Siempre está delante de ti, pero nunca puedes verlo. ¿Qué es?",a:"futuro",d:3}
+];
+
+const prizes=[
+ {name:"El michi soñador",art:"🌙",rarity:"common",text:"Dicen q a veces los sueños se hacen realidad, y ahora pienso q tal vez es real. Pq tú eres mi mayor sueño q logré alcanzar. 💕"},
+ {name:"El gatito artista",art:"🎨",rarity:"common",image:"imagenes/dibujo1.jpg",text:"¡Un dibujo especial te espera! Este michi decidió que merecías una pequeña obra de arte, hecha especialmente para ti. 😸"},
+ {name:"El michi nocturno",art:"🌙",rarity:"uncommon",image:"imagenes/dibujo3.jpg",text:"Si pudiera guardar un pedacito de cielo para ti, elegiría uno lleno de estrellas. Así, cada q te preguntes cuánto te amo, solo tengas q contar las estrellas. 💕"},
+ {name:"El michi travieso",art:"😼",rarity:"uncommon",image:"imagenes/dibujo2.jpg",text:"Un gatito, como yo, trae una flor para una niña tan especial, como tú"},
+ {name:"El michi lector",art:"📖",rarity:"common",text:"Había una vez un gatito q conoció a una niña muy bonita y desde entonces, todos sus pensamientos son sobre ella. 💕"},
+ {name:"El michi misterioso",art:"🐈‍⬛",rarity:"rare",text:"Te confieso un bonito secreto?? No fuiste la única people nerviosa ese día, alguien por ahí también lo estaba q hasta se tuvo q comer un chocolate pa la presión. 😹"}
+];
+
+const rarityNames={
+ common:"COMÚN",uncommon:"POCO COMÚN",rare:"RARO"
+};
+
+const cats=[
+ {x:8,type:0,prize:true,accessory:"bow"},
+ {x:17,type:1,prize:false,accessory:"collar"},
+ {x:26,type:2,prize:true,accessory:""},
+ {x:35,type:3,prize:false,accessory:"glasses"},
+ {x:44,type:4,prize:true,accessory:"collar"},
+ {x:53,type:5,prize:false,accessory:"bow"},
+ {x:62,type:6,prize:true,accessory:""},
+ {x:71,type:7,prize:false,accessory:"collar"},
+ {x:80,type:8,prize:true,accessory:"bow"},
+ {x:91,type:9,prize:true,accessory:"collar"}
+];
+
+function catHTML(cat){
+ return `<div class="plush" data-x="${cat.x}">
+ <div class="cat cat-type-${cat.type}">
+ <div class="tail"></div><div class="cat-body"></div>
+ <div class="paw left"></div><div class="paw right"></div>
+ <div class="ear left"></div><div class="ear right"></div>
+ <div class="cat-head"></div><div class="cat-mark"></div>
+ <div class="eye left"></div><div class="eye right"></div>
+ <div class="muzzle"></div>
+ <div class="whiskers"></div><div class="whiskers right"></div>
+ ${cat.accessory==="bow"?'<div class="bow"></div>':""}
+ ${cat.accessory==="collar"?'<div class="collar"></div>':""}
+ ${cat.accessory==="glasses"?'<div class="glasses"></div>':""}
+ </div></div>`;
+}
+
+function drawCats(){
+ $("cats").innerHTML=cats.map(catHTML).join("");
+ document.querySelectorAll(".plush").forEach((el,i)=>el.style.left=cats[i].x+"%");
+}
+drawCats();
+
+function remainingCats(){
+ return cats.filter((cat,i)=>cat.prize&&
+ !document.querySelectorAll(".plush")[i].classList.contains("gone")).length;
+}
+
+function update(){
+ $("coins").textContent=coins;
+ $("won").textContent=won;
+ $("tries").textContent=tries;
+ $("collectionCount").textContent=
+ "Gatitos premiados encontrados: "+won+" de 6.";
+ $("insert").disabled=coins<=0||playing||animating||gameFinished;
+ $("left").disabled=!playing;
+ $("right").disabled=!playing;
+ $("drop").disabled=!playing;
+ $("riddles").disabled=gameFinished;
+}
+
+function setStatus(t){$("status").textContent=t}
+
+function moveClaw(){
+ $("claw").style.left=position+"%";
+ $("cable").style.left=position+"%";
+}
+
+function startMachine(){
+ if(coins<=0||playing||animating||gameFinished)return;
+ coins--;
+ tries++;
+ playing=true;
+ position=50;
+ moveClaw();
+ setStatus("¡Tu turno! Usa los botones para apuntar.");
+ update();
+}
+
+function moveLeft(){
+ if(!playing)return;
+ position=Math.max(6,position-3);
+ moveClaw();
+}
+function moveRight(){
+ if(!playing)return;
+ position=Math.min(94,position+3);
+ moveClaw();
+}
+
+function dropClaw(){
+ if(!playing||animating||gameFinished)return;
+ playing=false;
+ animating=true;
+ $("claw").classList.add("closed");
+ $("claw").style.top="245px";
+ $("cable").style.height="250px";
+ setStatus("¡La garra está bajando!");
+
+ setTimeout(()=>{
+  const nearestCat=cats.reduce((best,cat)=>
+   Math.abs(cat.x-position)<Math.abs(best.x-position)?cat:best
+  );
+  const index=cats.indexOf(nearestCat);
+  const plush=document.querySelectorAll(".plush")[index];
+  const success=Math.abs(nearestCat.x-position)<5.5;
+
+  if(success&&plush&&!plush.classList.contains("gone")){
+   if(nearestCat.prize){
+    plush.classList.add("gone");
+    setStatus("¡LO ATRAPASTE! Subiendo...");
+    $("claw").style.top="35px";
+    $("cable").style.height="35px";
+    setTimeout(()=>{
+     showPrize(pickPrize());
+     pendingFinish=remainingCats()===0;
+     resetClaw();
+     update();
+    },850);
+   }else{
+    setStatus("¡Era un michi decorativo! No tenía premio. 😹");
+    $("claw").style.top="35px";
+    $("cable").style.height="35px";
+    setTimeout(resetClaw,1000);
+   }
+  }else{
+   setStatus("¡Uy! La garra no alcanzó a ningún michi. 😿");
+   $("claw").style.top="35px";
+   $("cable").style.height="35px";
+   setTimeout(resetClaw,850);
+  }
+ },750);
+}
+
+function pickPrize(){
+ const available=prizes.filter(prize=>!wonPrizeNames.includes(prize.name));
+ if(!available.length)return null;
+ return available[Math.floor(Math.random()*available.length)];
+}
+
+function resetClaw(){
+ $("claw").classList.remove("closed");
+ $("claw").style.top="32px";
+ $("cable").style.height="35px";
+ position=50;
+ moveClaw();
+ animating=false;
+
+ if(pendingFinish){
+  gameFinished=true;
+  setStatus("¡Has encontrado a todos los gatitos premiados!");
+ }else if(coins>0){
+  setStatus("¡Hay más monedas! ¿Otro intento?");
+ }else{
+  setStatus("¡Sin monedas! Resuelve una adivinanza.");
+ }
+ update();
+}
+
+function showPrize(prize){
+ if(!prize)return;
+ wonPrizeNames.push(prize.name);
+ won++;
+ $("rewardTitle").textContent="¡"+prize.name+"!";
+ if(prize.image){
+  const img=document.createElement("img");
+  img.src=prize.image;
+  img.alt=prize.name;
+  img.onerror=()=>{ $("rewardArt").textContent=prize.art; };
+  $("rewardArt").replaceChildren(img);
+ }else{
+  $("rewardArt").textContent=prize.art;
+ }
+ $("rarityLabel").textContent=rarityNames[prize.rarity];
+ $("rarityLabel").style.color={
+  common:"#c9b9d8",uncommon:"#72c9a5",
+  rare:"#79b7ff"
+ }[prize.rarity];
+ $("rewardText").textContent=prize.text;
+ $("rewardBox").style.display="flex";
+
+ const collection=$("collection");
+ if(collection.children.length===3&&collection.children[0].classList.contains("empty")){
+  collection.innerHTML="";
+ }
+ const item=document.createElement("div");
+ item.className="collection-item rarity-"+prize.rarity;
+ if(prize.image){
+  const thumb=document.createElement("img");
+  thumb.src=prize.image;
+  thumb.alt=prize.name;
+  thumb.onerror=()=>{ thumb.replaceWith(document.createTextNode(prize.art)); };
+  item.appendChild(thumb);
+ }else{
+  item.textContent=prize.art;
+ }
+ const label=document.createElement("span");
+ label.textContent=prize.name;
+ const rarity=document.createElement("small");
+ rarity.textContent=rarityNames[prize.rarity];
+ item.appendChild(label);
+ item.appendChild(rarity);
+ collection.appendChild(item);
+}
+
+function openRiddle(){
+ if(currentRiddle||gameFinished)return;
+ const available=riddles.filter(r=>!r.done);
+ if(!available.length){
+  setStatus("¡Ya resolviste todas las adivinanzas!");
+  return;
+ }
+ currentRiddle=available[Math.floor(Math.random()*available.length)];
+ $("riddleText").textContent=currentRiddle.q;
+ $("riddleDifficulty").textContent=
+ "Dificultad: "+["","Fácil · 1 moneda","Media · 2 monedas","Difícil · 3 monedas"][currentRiddle.d];
+ $("answer").value="";
+ $("feedback").textContent="";
+ $("riddleBox").style.display="flex";
+}
+
+function checkAnswer(){
+ if(!currentRiddle)return;
+ const answer=$("answer").value.trim().toLowerCase()
+ .normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ if(answer===currentRiddle.a){
+  const reward=currentRiddle.d;
+  coins+=reward;
+  currentRiddle.done=true;
+  $("feedback").textContent="¡CORRECTO! +"+reward+" monedas 🪙";
+  update();
+  setTimeout(()=>{
+   $("riddleBox").style.display="none";
+   currentRiddle=null;
+   setStatus("¡Monedas conseguidas! A jugar.");
+  },1000);
+ }else{
+  $("feedback").textContent="Mmm... no es esa. ¡Inténtalo otra vez!";
+ }
+}
+
+$("insert").onclick=startMachine;
+$("drop").onclick=dropClaw;
+$("left").onclick=moveLeft;
+$("right").onclick=moveRight;
+$("riddles").onclick=openRiddle;
+$("checkAnswer").onclick=checkAnswer;
+$("answer").addEventListener("keydown",e=>{
+ if(e.key==="Enter")checkAnswer();
+});
+$("closeRiddle").onclick=()=>{
+ $("riddleBox").style.display="none";
+ currentRiddle=null;
+};
+$("closeReward").onclick=()=>{
+ $("rewardBox").style.display="none";
+ if(pendingFinish){
+  $("endBox").style.display="flex";
+ }
+};
+$("finishButton").onclick=()=>{
+ $("endBox").style.display="none";
+ setStatus("¡MISIÓN CUMPLIDA! 🏆");
+};
+update();
+</script>
+</body>
+</html>
